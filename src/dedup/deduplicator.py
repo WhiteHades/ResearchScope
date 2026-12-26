@@ -75,7 +75,9 @@ def _similarity(a: str, b: str) -> float:
 
 
 def _merge(winner: Paper, loser: Paper) -> Paper:
-    """Fill missing fields in winner from loser where winner is empty."""
+    """Keep the more complete record, preferring the first on ties, and fill gaps."""
+    if _completeness(loser) > _completeness(winner):
+        winner, loser = loser, winner
     if not winner.abstract and loser.abstract:
         winner.abstract = loser.abstract
     if not winner.pdf_url and loser.pdf_url:
@@ -103,11 +105,8 @@ class Deduplicator:
         for paper in papers:
             aid = _arxiv_id(paper)
             if aid and aid in arxiv_index:
-                existing = result[arxiv_index[aid]]
-                if _completeness(paper) > _completeness(existing):
-                    result[arxiv_index[aid]] = _merge(paper, existing)
-                else:
-                    _merge(existing, paper)
+                idx = arxiv_index[aid]
+                result[idx] = _merge(result[idx], paper)
                 continue
 
             idx = len(result)
@@ -152,10 +151,6 @@ class Deduplicator:
                 for bg in set(bigrams):
                     bigram_idx[bg].append(i)
             else:
-                existing = result[best_match]
-                if _completeness(result[i]) > _completeness(existing):
-                    result[best_match] = _merge(result[i], existing)
-                else:
-                    result[best_match] = _merge(existing, result[i])
+                result[best_match] = _merge(result[best_match], result[i])
 
         return [result[i] for i in kept]
