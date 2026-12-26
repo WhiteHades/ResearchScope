@@ -19,7 +19,11 @@ TEI_SAMPLE = """<?xml version="1.0" encoding="UTF-8"?>
   <text>
     <body>
       <div><head>1 Introduction</head><p>Intro para.</p></div>
-      <div><head>2 Proposed Method</head><p>Method para.</p><p>Second para.</p></div>
+      <div>
+        <head>2 <hi>Method</hi></head>
+        <p>Method <ref type="bibr">[1]</ref> details.</p>
+        <p>Second para.</p>
+      </div>
       <div><head>Acknowledgements</head><p>Thanks to everyone.</p></div>
       <div><p>No head, should be dropped.</p></div>
       <div><head>3 Experimental Results</head><p>Experiment para.</p></div>
@@ -82,7 +86,7 @@ def test_segment_tei_sample():
     sections = segment(TEI_SAMPLE)
     assert sections["abstract"] == "Abstract text."
     assert sections["introduction"] == "Intro para."
-    assert sections["method"] == "Method para. Second para."
+    assert sections["method"] == "Method [1] details. Second para."
     assert sections["experiments"] == "Experiment para."
     # Two divs classified as results are joined with a blank line.
     assert sections["results"] == "First result.\n\nSecond result."
@@ -144,7 +148,13 @@ def test_segment_invalid_or_empty_xml(xml):
                 "Smith_A_Paper_CVPR_2024_paper.pdf"
             ),
         ),
-        ({"source": "cvf", "paper_url": "https://example.org/paper.html"}, None),
+        (
+            {
+                "source": "cvf",
+                "paper_url": "https://openaccess.thecvf.com/content/index.html",
+            },
+            None,
+        ),
         ({"source": "cvf"}, None),
         # Sources without a derivable PDF URL, and missing fields.
         ({"source": "semantic_scholar", "id": "abc123"}, None),
